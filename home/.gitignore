@@ -21,3 +21,4 @@ bak-*/*
 */bak/*
 
 **/.claude/settings.local.json
+./.venv/*

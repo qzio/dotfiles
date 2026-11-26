@@ -133,4 +133,5 @@ fi
 [ "$(command -v scw)" ] && eval "$(scw autocomplete script shell=zsh)"
 
 [ "$(command -v terraform)" ] && [ -f /opt/homebrew/bin/terraform ] && complete -o nospace -C /opt/homebrew/bin/terraform terraform
+[ "$(command -v rg)" ] && export FZF_DEFAULT_COMMAND='rg --files'
 echo "zshrc sourced"

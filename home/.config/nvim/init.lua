@@ -27,7 +27,7 @@ vim.cmd('packadd nvim-treesitter')
 require('nvim-treesitter').install({
   "go", "javascript", "typescript", "tsx", "html", 
   "css", "json", "lua", "bash", "yaml", "markdown", 
-  "markdown_inline"
+  "markdown_inline", "python"
 })
 -- register a custom treesitter file ending that should use gohtml as parser
 vim.treesitter.language.register('gohtml', { 'html.tmpl' })
@@ -80,6 +80,11 @@ vim.opt.listchars = {
 vim.g.is_posix=1
 vim.cmd([[colorscheme retrobox]])
 
+-- auto reload if another process changed the file
+vim.opt.autoread = true
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter" }, {
+  command = "checktime",
+})
 -- hotkeys
 
 vim.g.mapleader=","
@@ -102,7 +107,6 @@ vim.diagnostic.config({
   virtual_text = true,
   signs = true,
 })
-vim.keymap.set('n', '<Leader>E', '<cmd>lua vim.diagnostic.open_float(nil,{})<cr>')
 
 -- lsp settings
 vim.lsp.config["gopls"] = {
@@ -148,17 +152,26 @@ vim.api.nvim_create_autocmd('LspAttach', {
     nkey('f','format', '{async = true}')
     nkey('a','code_action', '')
 
-    local bufmap = function(mode,rhs,action)
-      vim.keymap.set(mode,rhs,action, {buffer = event.buf})
-    end
-    bufmap('n', '<leader>e', vim.diagnostic.goto_next)
+    --local bufmap = function(mode,rhs,action)
+    --  vim.keymap.set(mode,rhs,action, {buffer = event.buf})
+    --end
+    --bufmap('n', '<leader>e', vim.diagnostic.goto_next)
+    vim.keymap.set('n', '<leader>e', vim.diagnostic.goto_next, {buffer = event.buf})
+    vim.keymap.set('n', '<Leader>E', '<cmd>lua vim.diagnostic.open_float(nil,{})<cr>')
 
+    --vim.keymap.set('n', '<Leader>i', "<cmd> lua vim.lsp.buf.code_action({context = { only = { 'source.organizeImports' } }, apply = true, })<cr>")
+--    vim.keymap.set('n', '<Leader>i', vim.lsp.buf.code_action, {
+--      context = {
+--        only = { 'source.organizeImports' }
+--      },
+--      apply = true,
+--    })
     vim.lsp.completion.enable()
     vim.lsp.inline_completion.enable()
   end,
 })
 -- vim.keymap.set('n', '<Leader>i', "<cmd> lua vim.lsp.buf.code_action({context = { only = { 'source.organizeImports' }, diagnostics = vim.lsp.diagnostic.get_line_diagnostics() }, apply = true, })<cr>")
-vim.keymap.set('n', '<Leader>i', "<cmd> lua vim.lsp.buf.code_action({context = { only = { 'source.organizeImports' } }, apply = true, })<cr>")
+--vim.keymap.set('n', '<Leader>i', "<cmd> lua vim.lsp.buf.code_action({context = { only = { 'source.organizeImports' } }, apply = true, })<cr>")
 --v im.keymap.set('n', '<leader>e', '<cmd> lua vim.lsp.util.show_line_diagnostics()<CR>')
 
 -- js has different tabstop etc.
@@ -168,6 +181,16 @@ vim.api.nvim_create_autocmd("FileType", {
     -- no op
   end,
 })
+
+-- trigger linting automatically
+vim.api.nvim_create_autocmd(
+  {"BufWritePost", "InsertLeave" },
+  {
+    callback = function()
+      require("lint").try_lint()
+    end,
+  }
+)
 
 -- typescript/js should use prettier formatting
 vim.api.nvim_create_autocmd(
@@ -182,24 +205,32 @@ vim.api.nvim_create_autocmd(
   }
 )
 
+-- let lsp format
+vim.api.nvim_create_autocmd('BufWritePre',{
+  callback = function()
+    vim.lsp.buf.format({async=false})
+  end,
+})
+
 -- python
 vim.api.nvim_create_autocmd(
   {"BufEnter", "BufWinEnter"},
   {
     pattern = {".py"},
     callback = function ()
-	    vim.o.tabstop=2
+      vim.o.tabstop=2
     end,
   }
 )
 
 -- custom keymaps
-vim.keymap.set("n", "<leader>T", function()
-  local cur_dir = vim.fn.expand("%:h")
-  local cur_word = vim.fn.expand("<cword>")
-  if cur_dir == "" or cur_dir == "." then
-    cur_dir = ""
-  end
-  local cmd = string.format("!go test ./%s -run %s", cur_dir, cur_word)
-  vim.cmd(cmd)
-end)
+-- vim.keymap.set("n", "<leader>T", function()
+--   local cur_dir = vim.fn.expand("%:h")
+--   local cur_word = vim.fn.expand("<cword>")
+--   if cur_dir == "" or cur_dir == "." then
+--     cur_dir = ""
+--   end
+--   local cmd = string.format("!go test ./%s -run %s", cur_dir, cur_word)
+--   vim.cmd(cmd)
+-- end)
+
