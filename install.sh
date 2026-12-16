@@ -4,8 +4,6 @@ curdir=$(pwd)
 
 main() {
   validate_curdir
-  sub_installs
-  link_dotsymlinks
   link_home
 }
 
@@ -27,26 +25,6 @@ validate_curdir() {
       exit 1
     fi
   fi
-}
-
-sub_installs() {
-  for f in */install.sh ; do
-    echo "installing $f"
-    ./$f
-  done
-}
-
-link_dotsymlinks() {
-  local filename=
-  local target=
-  local source=
-
-  cd $curdir
-  for symlink_source in `find $curdir -name "*.symlink" `; do
-    filename=$(basename "$symlink_source")
-    target="$HOME/.${filename%.*}"
-    linkit "$symlink_source" "$target"
-  done ;
 }
 
 link_home() {
@@ -93,16 +71,13 @@ linkit()
     fi
   else
     if [ ! -d "$filedir" ] ; then
-      echo "mkdir $filedir"
-      mkdir -p $filedir
+      (set -x; mkdir -p $filedir)
     fi
     if [ -L "$from" ] ; then
       echo "$from is a symlink, copying it instead!"
-      echo "cp -d $from $target"
-      cp -d "$from" "$target"
+      (set -x; cp -d "$from" "$target")
     else
-      echo "ln -sf $from $target"
-      ln -sf "$from" "$target"
+      (set -x; ln -sf "$from" "$target")
     fi
   fi
 }

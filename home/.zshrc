@@ -4,7 +4,6 @@ mkdir -p $HOME/.zsh-plugins \
 fpath=(
   $HOME/.zsh-completions
   $fpath)
-autoload compinit
 autoload -Uz compinit
 compinit -i
 autoload -U +X bashcompinit && bashcompinit
@@ -26,13 +25,13 @@ export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/sbin:/usr/local/bin:/usr/li
 # Use the most modern vim present
 export EDITOR=vi
 alias vim=vi
-if [ -x "$(which vim)" ] ; then
-  export EDITOR=vim
-  unalias vim
-elif [ -x "$(which nvim)" ] ; then
+if [ -x "$(which nvim)" ] ; then
   export EDITOR=nvim
   unalias vim
   alias vim=nvim
+elif [ -x "$(which vim)" ] ; then
+  export EDITOR=vim
+  unalias vim
 fi
 
 # use the best grep-like command
@@ -45,7 +44,6 @@ elif [ $(command -v ack) ] ; then
 else
   alias g='grep -i'
 fi
-alias gp='git push'
 # Use emacs keybindings even if our EDITOR is set to vi
 bindkey -e
 # Keep history within the shell and save it to ~/.zsh_history:
@@ -63,18 +61,12 @@ export RIPGREP_CONFIG_PATH="$HOME/.ripgreprc"
 export LC_TIME=C.UTF-8
 export LC_CTYPE=en_US.UTF-8
 
-export TMUX_VERSION=""
-if [ -x "$(which tmux)" ] ; then
-  export TMUX_VERSION="$(tmux -V | cut -d ' ' -f2)"
-fi
-
 export ANDROID_HOME=$HOME/Android/Sdk
 if [ -d $ANDROID_HOME ] ; then
   export PATH=$PATH:$ANDROID_HOME/emulator
   export PATH=$PATH:$ANDROID_HOME/tools
   export PATH=$PATH:$ANDROID_HOME/tools/bin
   export PATH=$PATH:$ANDROID_HOME/platform-tools
-  echo "adding android home $ANDROID_HOME"
 fi
 
 # opam - ocaml's package manager
@@ -112,26 +104,23 @@ done
 # enable homebrew.
 # This must be done before aliases etc, since it injects the homebrew path into PATH
 [ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"
-
-# to enable override of zsh plugins this must come after plugin init
-[ -f $HOME/.shell_extras ] && source $HOME/.shell_extras
-[ -f $HOME/.zprofile ] && source $HOME/.zprofile
-[ -f $HOME/.zshenv ] && source $HOME/.zshenv
 if [ -f $HOME/.fzf.zsh ] ; then
   source ~/.fzf.zsh
   alias kubectx='kubectl config use-context $(kubectl config get-contexts -o name | fzf --height=10 --prompt="Kubernetes context")'
 fi
+[ "$(command -v rg)" ] && export FZF_DEFAULT_COMMAND='rg --files'
 
-# this doesnt work as expected.
-# tabs 4
+# to enable override of zsh plugins this must come after plugin init
+[ -f $HOME/.shell_extras ] && source $HOME/.shell_extras
+
+# generate auto completions
+[ "$(command -v scw)" ] && [ ! -f $HOME/.zsh-completions/_scw ] && scw autocomplete script shell=zsh > $HOME/.zsh-completions/_scw
+[ "$(command -v kubectl)" ] && [ ! -f $HOME/.zsh-completions/_kubectl ] && kubectl completion zsh > $HOME/.zsh-completions/_kubectl
+[ "$(command -v gh)" ] && [ ! -f $HOME/.zsh-completions/_gh ] && gh completion -s zsh > $HOME/.zsh-completions/_gh
+[ "$(command -v cosign)" ] && [ ! -f $HOME/.zsh-completions/_cosign ] && cosign completion zsh > $HOME/.zsh-completions/_cosign
+if [ ! -e  $HOME/.zsh-plugins/fzf.zsh ] && [ -f $HOME/.fzf/shell/completion.zsh ] ; then
+  (set -x; ln -sf $HOME/.fzf/shell/completion.zsh $HOME/.zsh-plugins/fzf.zsh)
+fi
 
 #zprof
-
-# bun completions
-[ -s "/Users/user/.bun/_bun" ] && source "/Users/user/.bun/_bun"
-# Scaleway CLI autocomplete initialization.
-[ "$(command -v scw)" ] && eval "$(scw autocomplete script shell=zsh)"
-
-[ "$(command -v terraform)" ] && [ -f /opt/homebrew/bin/terraform ] && complete -o nospace -C /opt/homebrew/bin/terraform terraform
-[ "$(command -v rg)" ] && export FZF_DEFAULT_COMMAND='rg --files'
 echo "zshrc sourced"

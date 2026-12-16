@@ -1,7 +1,0 @@
-! unset Control+k
-rofi.kb-remove-to-eol: Control+r
-! Select previous entry
-rofi.kb-row-up:                      Up,Control+k
-! Select next entry
-rofi.kb-accept-entry:                Return,KP_Enter
-rofi.kb-row-down:                    Down,Control+n,Control+j

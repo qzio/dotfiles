@@ -1,13 +1,34 @@
 #!/bin/sh
 
-if [ ! -f $HOME/.config/alacritty/alacritty.toml ] ; then
-  echo "writing alacritty.toml"
-  mkdir -p $HOME/.config/alacritty
-  cat > $HOME/.config/alacritty/alacritty.toml <<EOF
-[font]
-  size=8
+if [ ! -f $HOME/.Xresources ] ; then
+  echo "writing .Xresources"
+  cat > $HOME/.Xresources <<EOF
+Xft.antialias:          1
+Xft.hinting:            1
+Xft.rgba:               rgb
+Xft.hintstyle:          hintslight
+Xft.lcdfilter:          lcddefault
+
+! URxvt 
+URxvt.font: xft:DejaVu Sans Mono:size=10
+URxvt.boldFont: xft:DejaVu Sans Mono:size=10:style=Bold
+URxvt.internalBorder: 12
+URxvt.saveline: 2048
+URxvt.scrollBar: false
+URxvt.scrollBar_right: false
+URxvt.depth: 24
+! enable font-size manipulation
+URxvt.perl-ext-common: font-size
+URxvt.keysym.C-Up:     font-size:increase
+URxvt.keysym.C-Down:   font-size:decrease
+URxvt.keysym.C-S-Up:   font-size:incglobal
+URxvt.keysym.C-S-Down: font-size:decglobal
+URxvt.keysym.C-equal:  font-size:reset
+! theme
+URxvt.background: #24273A
+URxvt.foreground: #CAD3F5
+URxvt.cursorColor: #F4DBD6
 EOF
-  cat $HOME/.config/alacritty/alacritty.toml
 fi
 
 if [ ! -f $HOME/.bash_aliases ] ; then
